@@ -76,6 +76,8 @@ def main() -> None:
         fail("Unexpected Zotero plugin ID in manifest")
     if str(zotero.get("strict_min_version")) != "10.0":
         fail("strict_min_version must be 10.0")
+    if str(zotero.get("strict_max_version")) != "11.*":
+        fail("strict_max_version must be 11.* (Zotero 10 and 11)")
     if "permissions" in manifest:
         fail("Zotero bootstrap manifests must not declare WebExtension permissions")
     # Zotero 10's ExtensionData validation requires update_url, and
@@ -131,10 +133,18 @@ def main() -> None:
                 f"Update link for {entry_version} must point to {expected_asset!r}"
             )
         ranges = entry.get("applications", {}).get("zotero", {})
-        if str(ranges.get("strict_min_version")) != str(zotero["strict_min_version"]):
-            fail(f"Update entry {entry_version} has a mismatched strict_min_version")
-        if str(ranges.get("strict_max_version")) != str(zotero["strict_max_version"]):
-            fail(f"Update entry {entry_version} has a mismatched strict_max_version")
+        # Historical entries keep the Zotero 10-only range they shipped with;
+        # only the current release must match the manifest's compatibility.
+        if entry_version == manifest_version:
+            if str(ranges.get("strict_min_version")) != str(zotero["strict_min_version"]):
+                fail(f"Update entry {entry_version} has a mismatched strict_min_version")
+            if str(ranges.get("strict_max_version")) != str(zotero["strict_max_version"]):
+                fail(f"Update entry {entry_version} has a mismatched strict_max_version")
+        else:
+            if str(ranges.get("strict_min_version")) != "10.0":
+                fail(f"Historical update entry {entry_version} has an unexpected strict_min_version")
+            if str(ranges.get("strict_max_version")) not in ("10.999", "11.*"):
+                fail(f"Historical update entry {entry_version} has an unexpected strict_max_version")
 
         update_hash = entry.get("update_hash")
         if update_hash is not None:
@@ -221,6 +231,24 @@ def main() -> None:
             fail(f"{path.relative_to(ROOT)}:{line} contains an external URL: {match.group(0)}")
         if re.search(r"\bfetch\s*\(\s*[\"']https?://", text):
             fail(f"{path.relative_to(ROOT)} contains an external fetch")
+
+    # Zotero 11 / Firefox 153 compatibility invariants. These can fail
+    # silently at runtime, so enforce them at build time.
+    bootstrap = (ROOT / "bootstrap.js").read_text(encoding="utf-8")
+    if "loadSubScriptWithOptions" not in bootstrap or "allowUnsafeURL: true" not in bootstrap:
+        fail("bootstrap.js must load the service with loadSubScriptWithOptions + allowUnsafeURL")
+    service = (ROOT / "chrome/content/scripts/texlink-service.js").read_text(encoding="utf-8")
+    if "--menuitem-icon" not in service:
+        fail("texlink-service.js must set --menuitem-icon for Zotero 11 menu icons")
+    # Zotero 10 and 11 both dispatch a 'load' event on the imported pane root
+    # in _initImportedNodesPostInsert(), and Zotero's own 11.0 panes still use
+    # onload. Removing it breaks pane initialization; preferences.js keeps a
+    # bounded polling fallback for a future baseline-CSP-enabled build.
+    prefs_xhtml_text = prefs_xhtml.read_text(encoding="utf-8")
+    if not re.search(r"\bonload\s*=", prefs_xhtml_text) or "Zotero.TexLinkPrefs.init(window)" not in prefs_xhtml_text:
+        fail("preferences.xhtml must initialize via onload as Zotero 10/11 dispatch 'load'")
+    if re.search(r"<(?:html:)?script\b|oncommand\s*=", prefs_xhtml_text, re.I):
+        fail("preferences.xhtml must not contain inline scripts or oncommand handlers")
 
     print("[OK] manifest / update manifest / models / tokenizer / ORT assets verified")
     print(f"     encoder : {MODEL_DIR.joinpath('encoder_model_int8.onnx').stat().st_size / 1024 / 1024:.1f} MiB")

@@ -1,6 +1,6 @@
 # XPI packaging
 
-A Zotero 10 bootstrap plugin is a ZIP archive with an `.xpi` extension.
+A Zotero 10 / 11 bootstrap plugin is a ZIP archive with an `.xpi` extension.
 `manifest.json`, `bootstrap.js`, and `prefs.js` must be at the ZIP root; do not
 nest them inside an extra directory.
 
@@ -90,7 +90,7 @@ platform path separators.
 
 ### Why no `chrome.manifest`?
 
-A static `chrome.manifest` at the XPI root is possible, but modern Zotero 10
+A static `chrome.manifest` at the XPI root is possible, but modern Zotero 10 / 11
 plugins usually register their content package from `bootstrap.js` (as TexLink
 does). This:
 
@@ -141,7 +141,7 @@ Expected:
 
 ### Normal installation
 
-Zotero 10 → Tools → Add-ons → gear menu → Install Add-on From File… → select
+Zotero 10 / 11 → Tools → Add-ons → gear menu → Install Add-on From File… → select
 the XPI. Zotero shows its standard warning for unsigned add-ons.
 
 ### Development
@@ -161,13 +161,13 @@ point a dedicated debug profile at the real XPI path.
 
 ## 6. Manifest permissions
 
-Zotero 10's plugin manifest uses a subset of Zotero 7 fields: `manifest_version`,
+Zotero 10 / 11's plugin manifest uses a subset of Zotero 7 fields: `manifest_version`,
 `name`, `version`, `description`, `author`, `icons`, and `applications.zotero`.
 It is **not** a regular Firefox WebExtension, and there is no `permissions`
 field for `webRequest` or `storage`.
 
 Within `applications.zotero`, `id`, `update_url`, and `strict_max_version` are
-required by Zotero 10's install validation. `update_url` must start with
+required by Zotero 10 / 11's install validation. `update_url` must start with
 `https:`; otherwise the Addon Manager's `checkUpdateSecurity` marks the add-on
 as `appDisabled`. TexLink uses
 `https://cdn.jsdelivr.net/gh/yuweidong/zotero-texlink@main/updates.json`

@@ -3,8 +3,8 @@
  * ====================
  *
  * bootstrap.js loads this file into the plugin's own Chrome sandbox via
- * Services.scriptloader.loadSubScript. There are no build-time dependencies;
- * all runtime logic runs inside Zotero 10:
+ * Services.scriptloader.loadSubScriptWithOptions. There are no build-time
+ * dependencies; all runtime logic runs inside Zotero 10 and 11:
  *
  *   Native image annotation (screenshot)
  *        -> Zotero.Annotations.toJSON() reads the local image cache
@@ -1562,6 +1562,20 @@ var TexLinkService = (function () {
     // ===================== Tools menu =====================
 
     /**
+     * Apply the inline icon to a XUL menu/menuitem across Zotero 10 and 11.
+     *
+     * Zotero 11 (Firefox 153) replaced the XUL <image> inside <menu> and
+     * <menuitem> with <html:img>, which paints the `image` attribute or
+     * `content: var(--menuitem-icon)`. Keeping `list-style-image` preserves
+     * native macOS menus, which still read it.
+     */
+    _setMenuIcon(element, iconURL) {
+      element.setAttribute("image", iconURL);
+      element.style.setProperty("--menuitem-icon", `url("${iconURL}")`, "important");
+      element.style.setProperty("list-style-image", `url("${iconURL}")`, "important");
+    }
+
+    /**
      * Append TexLink commands to the end of Zotero's Tools menu.
      *
      * We operate directly on Zotero's own XUL DOM and remove only the nodes we
@@ -1628,11 +1642,7 @@ var TexLinkService = (function () {
       );
       menuitem.id = "texlink-tools-menuitem";
       menuitem.setAttribute("class", "menuitem-iconic");
-      const iconURL = ICON_DATA_URI;
-      menuitem.setAttribute("image", iconURL);
-      // The legacy image attribute is not painted consistently by Zotero 10.
-      // Apply list-style-image inline; this keeps the native Tools menu intact.
-      menuitem.style.setProperty("list-style-image", `url("${iconURL}")`, "important");
+      this._setMenuIcon(menuitem, ICON_DATA_URI);
       menuitem.setAttribute(
         "label",
         this._t("texlink-menu-tools", "TexLink: Recognize Selected Formula Screenshot")
@@ -1649,13 +1659,7 @@ var TexLinkService = (function () {
       const submenu = remember(doc.createXULElement("menu"));
       submenu.id = "texlink-tools-submenu";
       submenu.setAttribute("class", "menu-iconic");
-      const submenuIcon = ICON_DATA_URI;
-      submenu.setAttribute("image", submenuIcon);
-      submenu.style.setProperty(
-        "list-style-image",
-        `url("${submenuIcon}")`,
-        "important"
-      );
+      this._setMenuIcon(submenu, ICON_DATA_URI);
       submenu.setAttribute(
         "label",
         this._t("texlink-menu-submenu", "TexLink: Copy / Export / Review")
@@ -1709,13 +1713,7 @@ var TexLinkService = (function () {
       );
       replaceItem.id = "texlink-tools-replace";
       replaceItem.setAttribute("class", "menuitem-iconic");
-      const replaceIcon = iconURL;
-      replaceItem.setAttribute("image", replaceIcon);
-      replaceItem.style.setProperty(
-        "list-style-image",
-        `url("${replaceIcon}")`,
-        "important"
-      );
+      this._setMenuIcon(replaceItem, ICON_DATA_URI);
       replaceItem.setAttribute(
         "label",
         this._t("texlink-menu-replace-tools", "TexLink: Re-recognize and Replace Selected Formula")

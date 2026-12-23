@@ -89,6 +89,7 @@ jobs:
           done
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$XPI" "$CHECKSUM" --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
           else
-            gh release create "$GITHUB_REF_NAME" "$XPI" "$CHECKSUM" --generate-notes
+            gh release create "$GITHUB_REF_NAME" "$XPI" "$CHECKSUM" --notes-file docs/RELEASE_NOTES.md
           fi

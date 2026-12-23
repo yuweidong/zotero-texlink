@@ -342,13 +342,20 @@
 
   Zotero.TexLinkPrefs = { init };
 
-  function boot() {
+  // Zotero loads plugin panes via _loadPane(), which dispatches a 'load'
+  // event on the imported pane root. preferences.xhtml's onload is the primary
+  // init path on both Zotero 10 and 11 (Zotero's own panes use the same
+  // mechanism). This bounded poll is only a fallback for a future Zotero build
+  // that enables Firefox's baseline chrome CSP and blocks inline handlers.
+  function boot(attempts = 0) {
     const candidate = window.document.getElementById("texlink-prefpane");
     if (candidate) {
       init(window);
       return;
     }
-    setTimeout(boot, 100);
+    if (attempts < 100) {
+      setTimeout(() => boot(attempts + 1), 100);
+    }
   }
 
   setTimeout(boot, 0);

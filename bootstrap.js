@@ -1,5 +1,5 @@
 /*
- * TexLink - Zotero 10 bootstrap entry point
+ * TexLink - Zotero 10 / 11 bootstrap entry point
  *
  * This file must live at the root of the XPI. Zotero loads it through
  * Services.scriptloader into a plugin-specific Cu.Sandbox. The bootstrap owns
@@ -11,13 +11,15 @@
  *   4. release resources when the plugin is disabled or uninstalled.
  *
  * Notes:
- * - Zotero 10 uses the bootstrapped-extension lifecycle, not XUL overlays.
+ * - Zotero 10 and 11 use the bootstrapped-extension lifecycle, not XUL overlays.
  * - Never access window/document at the top level; window-specific work must
  *   happen in onMainWindowLoad().
  * - rootURI is a jar:file:///... URL in an installed XPI and always ends with "/".
  * - The chrome:// mapping is registered dynamically with the Addon Manager.
  *   This is the modern equivalent of a static chrome.manifest and keeps the
  *   resource namespace scoped to this plugin.
+ * - Zotero 11 (Firefox 153) refuses jar:/file: script loads unless
+ *   allowUnsafeURL is set. loadSubScriptWithOptions() handles both 10 and 11.
  */
 
 "use strict";
@@ -102,10 +104,17 @@ async function startup({ id, version, rootURI }, reason) {
   };
   context._globalThis = context;
 
-  Services.scriptloader.loadSubScript(
-    rootURI + "chrome/content/scripts/texlink-service.js",
-    context
-  );
+  const serviceURL = rootURI + "chrome/content/scripts/texlink-service.js";
+  if (typeof Services.scriptloader.loadSubScriptWithOptions === "function") {
+    Services.scriptloader.loadSubScriptWithOptions(serviceURL, {
+      target: context,
+      allowUnsafeURL: true
+    });
+  }
+  else {
+    // Zotero 10 builds before loadSubScriptWithOptions existed.
+    Services.scriptloader.loadSubScript(serviceURL, context);
+  }
 
   if (!context.TexLinkService) {
     throw new Error("texlink-service.js did not define TexLinkService");

@@ -36,13 +36,13 @@ take up to half a day to become visible to Zotero.
     "zotero-texlink@yuweidong.dev": {
       "updates": [
         {
-          "version": "1.0.1",
-          "update_link": "https://gh-proxy.org/https://github.com/yuweidong/zotero-texlink/releases/download/v1.0.1/zotero-texlink-1.0.1.xpi",
+          "version": "1.1.0",
+          "update_link": "https://gh-proxy.org/https://github.com/yuweidong/zotero-texlink/releases/download/v1.1.0/zotero-texlink-1.1.0.xpi",
           "update_hash": "sha256:<64-character-xpi-sha256>",
           "applications": {
             "zotero": {
               "strict_min_version": "10.0",
-              "strict_max_version": "10.999"
+              "strict_max_version": "11.*"
             }
           }
         }
@@ -178,7 +178,9 @@ response body itself.
 - `version` is compared using add-on version semantics; `0.1.10` is newer than
   `0.1.9`.
 - `strict_max_version` should remain compatible with the target Zotero major
-  version (`10.999` for Zotero 10).
+  versions. For Zotero 10 and 11, use `11.*` per the official Zotero 11 for
+  Developers guidance (do not declare a higher version or `*`). Historical
+  entries keep the `10.999` range they shipped with.
 - The exact plugin ID is `zotero-texlink@yuweidong.dev`.
 
 ## CI

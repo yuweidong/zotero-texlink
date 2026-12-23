@@ -3,6 +3,17 @@
     "zotero-texlink@yuweidong.dev": {
       "updates": [
         {
+          "version": "1.1.0",
+          "update_link": "https://gh-proxy.org/https://github.com/yuweidong/zotero-texlink/releases/download/v1.1.0/zotero-texlink-1.1.0.xpi",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "10.0",
+              "strict_max_version": "11.*"
+            }
+          },
+          "update_hash": "sha256:ad8cc7be0c767c1826b2f6b987e342e84a3d0812d9df55902e496a0477c3b0e3"
+        },
+        {
           "version": "1.0.1",
           "update_link": "https://gh-proxy.org/https://github.com/yuweidong/zotero-texlink/releases/download/v1.0.1/zotero-texlink-1.0.1.xpi",
           "applications": {

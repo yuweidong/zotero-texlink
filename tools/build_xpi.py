@@ -149,7 +149,7 @@ def main() -> None:
     )
     print(f"[OK] Built {output.relative_to(ROOT)} ({size_mb:.1f} MiB)")
     print(f"     SHA256 {digest}")
-    print("     Install: Zotero 10 -> Tools -> Add-ons -> gear -> Install Add-on From File...")
+    print("     Install: Zotero 10/11 -> Tools -> Add-ons -> gear -> Install Add-on From File...")
 
     # If updates.json already has an update_hash for this version, make sure it
     # still matches the XPI that was just built.

@@ -318,7 +318,7 @@ assert.ok(clip.markdown.includes("$$\nx+y\n$$"));
   context.Zotero.PreferencePanes = failingPanes;
   const failingService = new context.TexLinkService({
     id: "zotero-texlink@yuweidong.dev",
-    version: "1.0.1",
+    version: "1.1.0",
     rootURI: "file:///test/",
     chromeBase: "chrome://zotero-texlink/content/"
   });
@@ -355,7 +355,21 @@ assert.ok(clip.markdown.includes("$$\nx+y\n$$"));
   assert.ok(touched.includes("contextMenu"), "context menu initialized despite pane failure");
   assert.ok(touched.includes("notifier"), "notifier initialized despite pane failure");
 
-  console.log("[OK] service helper tests passed (v1.0.1)");
+  // Zotero 11 / Firefox 153 menu icon compatibility: both the new
+  // --menuitem-icon CSS variable and the legacy list-style-image / image
+  // attribute must be present so Zotero 10 and 11 paint the same icon.
+  const props = new Map();
+  const attrs = new Map();
+  const fakeMenu = {
+    setAttribute(name, value) { attrs.set(name, value); },
+    style: { setProperty(name, value) { props.set(name, value); } }
+  };
+  service._setMenuIcon(fakeMenu, "data:image/png;base64,AAA");
+  assert.strictEqual(attrs.get("image"), "data:image/png;base64,AAA");
+  assert.strictEqual(props.get("--menuitem-icon"), 'url("data:image/png;base64,AAA")');
+  assert.strictEqual(props.get("list-style-image"), 'url("data:image/png;base64,AAA")');
+
+  console.log("[OK] service helper tests passed (v1.1.0)");
 })().catch((error) => {
   console.error(error);
   process.exit(1);
